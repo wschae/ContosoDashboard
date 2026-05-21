@@ -95,6 +95,13 @@
 - **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
 - **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
 
+### Constitution Alignment Requirements
+
+- **CA-001**: Feature scope MUST preserve training-first clarity and explicitly label non-production patterns.
+- **CA-002**: Feature MUST operate in an offline/local mode or document approved exceptions.
+- **CA-003**: Feature MUST define authentication/authorization expectations and data-isolation behavior.
+- **CA-004**: Feature MUST describe independent validation for each user story.
+
 ### Key Entities *(include if feature involves data)*
 
 - **[Entity 1]**: [What it represents, key attributes without implementation]

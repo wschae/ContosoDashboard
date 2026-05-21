@@ -31,7 +31,10 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- Training-first scope is preserved and all production-only behavior is clearly labeled.
+- Offline-first constraints are met, including local execution and abstraction for infrastructure swaps.
+- Security impact is addressed, including authentication/authorization and service-layer data isolation.
+- Delivery slices are independently testable with measurable validation criteria.
 
 ## Project Structure
 
