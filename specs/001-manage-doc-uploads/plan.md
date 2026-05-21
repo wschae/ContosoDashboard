@@ -1,31 +1,26 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Document Upload and Management
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
+**Branch**: `001-manage-doc-uploads` | **Date**: 2026-05-20 | **Spec**: `/specs/001-manage-doc-uploads/spec.md`
+**Input**: Feature specification from `/specs/001-manage-doc-uploads/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add secure, offline-capable document upload and management to ContosoDashboard, including metadata capture,
+search/filter, sharing, preview/download, task/project/dashboard integration, and auditable activity tracking.
+The approach uses service-layer authorization, local filesystem storage outside web root, and infrastructure
+abstractions (`IFileStorageService`, `IFileScanningService`) to preserve training constraints and future cloud migration paths.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C# 12 on .NET 8 (ASP.NET Core 8, Blazor Server)
+**Primary Dependencies**: ASP.NET Core, Entity Framework Core SQL Server, Razor Pages, Bootstrap 5, existing role-based auth stack
+**Storage**: SQL Server LocalDB (metadata, sharing, audit) + local filesystem storage outside `wwwroot` for file content
+**Testing**: .NET test framework for service/integration coverage + manual workflow validation in Blazor UI
+**Target Platform**: Windows local training environment (offline-capable)
+**Project Type**: Single web application (`ContosoDashboard/`)
+**Performance Goals**: Upload <= 30s for 25 MB files; list/search <= 2s for up to 500 docs; preview <= 3s for supported formats
+**Constraints**: Training-first scope, offline-first operation, service-layer authorization enforcement, explicit auditability, no major architecture rewrite
+**Scale/Scope**: Organization-internal training use with hundreds of documents per user-facing query scope and role-based multi-user access
 
 ## Constitution Check
 
@@ -36,12 +31,14 @@
 - Security impact is addressed, including authentication/authorization and service-layer data isolation.
 - Delivery slices are independently testable with measurable validation criteria.
 
+Status before Phase 0: PASS
+
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
+specs/001-manage-doc-uploads/
 ├── plan.md              # This file (/speckit.plan command output)
 ├── research.md          # Phase 0 output (/speckit.plan command)
 ├── data-model.md        # Phase 1 output (/speckit.plan command)
@@ -59,43 +56,45 @@ specs/[###-feature]/
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+ContosoDashboard/
+├── Data/
+│   └── ApplicationDbContext.cs
+├── Models/
+│   ├── Document.cs                  # New
+│   ├── DocumentShare.cs             # New
+│   ├── DocumentActivityEvent.cs     # New
+│   └── (existing models)
+├── Services/
+│   ├── IDocumentService.cs          # New
+│   ├── DocumentService.cs           # New
+│   ├── IFileStorageService.cs       # New
+│   ├── LocalFileStorageService.cs   # New
+│   ├── IFileScanningService.cs      # New
+│   └── LocalFileScanningService.cs  # New
+├── Pages/
+│   ├── Documents.razor              # New
+│   ├── SharedDocuments.razor        # New
+│   ├── Tasks.razor                  # Updated integration
+│   ├── ProjectDetails.razor         # Updated integration
+│   └── Index.razor                  # Updated dashboard widget/count
+├── Controllers/
+│   └── DocumentsController.cs       # New authenticated stream endpoints
+├── Shared/
+│   └── NavMenu.razor                # Updated navigation
+└── wwwroot/
+  └── (no direct file storage; storage path is outside web root)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Single-project web application structure is retained to avoid architectural churn in the
+training repository while adding document-specific models, services, pages, and authenticated content endpoints.
+
+## Post-Design Constitution Check
+
+- Training-first scope: PASS. Design keeps local-first implementation and labels migration abstractions explicitly.
+- Offline-first architecture: PASS. Local filesystem + LocalDB baseline; cloud migration is implementation-swap only.
+- Secure-by-default learning environment: PASS. File access flows through authenticated/authorized service and endpoint boundaries.
+- Service-layer authorization/data isolation: PASS. All list/search/content operations require policy checks against user role and project membership.
+- Testable incremental delivery: PASS. Design maps cleanly to independent user story slices and quickstart validation.
 
 ## Complexity Tracking
 
